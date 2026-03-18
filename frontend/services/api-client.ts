@@ -1,5 +1,5 @@
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from "axios";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as SecureStore from "expo-secure-store";
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -9,13 +9,15 @@ const KEYS = {
 } as const;
 
 export const tokenStorage = {
-  async getAccess() { return AsyncStorage.getItem(KEYS.accessToken); },
-  async getRefresh() { return AsyncStorage.getItem(KEYS.refreshToken); },
+  async getAccess() { return SecureStore.getItemAsync(KEYS.accessToken); },
+  async getRefresh() { return SecureStore.getItemAsync(KEYS.refreshToken); },
   async setTokens(access: string, refresh: string) {
-    await AsyncStorage.multiSet([[KEYS.accessToken, access], [KEYS.refreshToken, refresh]]);
+    await SecureStore.setItemAsync(KEYS.accessToken, access);
+    await SecureStore.setItemAsync(KEYS.refreshToken, refresh);
   },
   async clear() {
-    await AsyncStorage.multiRemove([KEYS.accessToken, KEYS.refreshToken]);
+    await SecureStore.deleteItemAsync(KEYS.accessToken);
+    await SecureStore.deleteItemAsync(KEYS.refreshToken);
   },
 };
 
